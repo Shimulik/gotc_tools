@@ -407,12 +407,18 @@ globalThis.MS = globalThis.MS || {};
       const rarity = D.RARITIES[meta.rarityIndex];
       const level = D.LEVELS[meta.levelIndex];
 
+      const alts = (meta.equivalents || []).length;
+      const altsNote = alts
+        ? `<span class="gear-alt" title="${alts} other piece${alts === 1 ? "" : "s"} in your pool score${alts === 1 ? "s" : ""} the same here">+${alts} same</span>`
+        : "";
+
       if (bare) {
         return `<span class="gear bare" title="${esc(titleCase(slot))}: nothing">
           <span class="gear-empty" aria-hidden="true">-</span>
           <span class="gear-text">
             <span class="gear-slot">${esc(titleCase(slot))}</span>
             <span class="gear-name">none</span>
+            ${altsNote}
           </span>
         </span>`;
       }
@@ -424,10 +430,45 @@ globalThis.MS = globalThis.MS || {};
         <span class="gear-text">
           <span class="gear-slot">${esc(titleCase(slot))}</span>
           <span class="gear-name">${esc(label)}</span>
+          ${altsNote}
         </span>
         ${level !== undefined ? `<span class="gear-level">L${esc(level)}</span>` : ""}
       </span>`;
     }).join("");
+  }
+
+  function altsHtml(combo) {
+    const groups = DISPLAY_SLOTS.map((slot) => {
+      const meta = (combo.combo_meta && combo.combo_meta[slot]) || {};
+      const alts = meta.equivalents || [];
+      if (!alts.length) return "";
+
+      const items = alts.map((alt) => {
+        const bare = !alt.name || alt.name === D.EMPTY_NAME;
+        const { label } = D.splitName(alt.name);
+        const img = D.pieceImage(slot, alt.name);
+        const rarity = D.RARITIES[alt.rarityIndex];
+        const level = D.LEVELS[alt.levelIndex];
+        return `<li class="alt" style="--rar: var(--r-${esc(rarity || "poor")})">
+          ${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`
+                : `<span class="alt-empty" aria-hidden="true">${bare ? "-" : "?"}</span>`}
+          <span class="alt-name">${bare ? "nothing" : esc(label)}</span>
+          ${level === undefined ? "" : `<span class="alt-tag">L${esc(level)} ${esc(rarity || "")}</span>`}
+        </li>`;
+      }).join("");
+
+      return `<div class="alt-slot">
+        <span class="alt-slot-name">${esc(titleCase(slot))}</span>
+        <ul>${items}</ul>
+      </div>`;
+    }).filter(Boolean);
+
+    if (!groups.length) return "";
+    const n = groups.length;
+    return `<details class="band-alts">
+      <summary>Equally good swaps in ${n} slot${n === 1 ? "" : "s"}</summary>
+      <div class="alt-grid">${groups.join("")}</div>
+    </details>`;
   }
 
   function renderBands() {
@@ -465,6 +506,7 @@ globalThis.MS = globalThis.MS || {};
           <span class="yours-delta">+${fmt(projected - typed)}</span>
         </div>`}
         <div class="band-gear">${gearHtml(combo)}</div>
+        ${altsHtml(combo)}
       </div>`;
     }).join("");
 
@@ -505,7 +547,8 @@ globalThis.MS = globalThis.MS || {};
 
     const merged = result.merged;
     $("msSummary").textContent =
-      `${merged.length} range${merged.length === 1 ? "" : "s"} · ${result.combos.length} combinations compared`;
+      `${merged.length} range${merged.length === 1 ? "" : "s"} · ` +
+      `${result.combos.length} combination${result.combos.length === 1 ? "" : "s"} compared`;
 
     $("msSizeBar").hidden = false;
     renderBands();
