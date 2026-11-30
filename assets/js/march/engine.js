@@ -16,13 +16,54 @@ globalThis.MS = globalThis.MS || {};
     return { name: template.name, levelIndex, rarityIndex, stats };
   }
 
-  function removeDominated(pieces, cfg) {
-    if (!pieces || pieces.length === 0) return [];
-    const statList = pieces.map((piece) => ({
-      piece,
+  function scopeTotals(piece, cfg) {
+    return {
       flat:    cfg.flat_keys.reduce((a, k) => a + (piece.stats[k] || 0), 0),
       percent: cfg.percent_keys.reduce((a, k) => a + (piece.stats[k] || 0), 0)
-    }));
+    };
+  }
+
+  function equivalenceKey(piece, cfg) {
+    const t = scopeTotals(piece, cfg);
+    return t.flat.toFixed(6) + "|" + t.percent.toExponential(12);
+  }
+
+  function groupEquivalent(pieces, cfg) {
+    if (!pieces || pieces.length === 0) return [];
+    const byKey = new Map();
+    const reps = [];
+    for (const piece of pieces) {
+      const key = equivalenceKey(piece, cfg);
+      const rep = byKey.get(key);
+      if (!rep) {
+        const copy = Object.assign({}, piece, { equivalents: [] });
+        byKey.set(key, copy);
+        reps.push(copy);
+        continue;
+      }
+
+      const dup = rep.name === piece.name
+        && rep.levelIndex === piece.levelIndex
+        && rep.rarityIndex === piece.rarityIndex;
+      const already = rep.equivalents.some((e) => e.name === piece.name
+        && e.levelIndex === piece.levelIndex
+        && e.rarityIndex === piece.rarityIndex);
+      if (!dup && !already) {
+        rep.equivalents.push({
+          name: piece.name,
+          levelIndex: piece.levelIndex,
+          rarityIndex: piece.rarityIndex
+        });
+      }
+    }
+    return reps;
+  }
+
+  function removeDominated(pieces, cfg) {
+    if (!pieces || pieces.length === 0) return [];
+    const statList = pieces.map((piece) => Object.assign(
+      { piece }, scopeTotals(piece, cfg)
+    ));
     return statList
       .filter(({ flat: fi, percent: pei }, i) =>
         !statList.some(({ flat: fj, percent: pej }, j) =>
@@ -35,7 +76,7 @@ globalThis.MS = globalThis.MS || {};
   function prune(runtimeSlots, cfg) {
     const pruned = {};
     for (const slot of Object.keys(runtimeSlots)) {
-      pruned[slot] = removeDominated(runtimeSlots[slot], cfg);
+      pruned[slot] = removeDominated(groupEquivalent(runtimeSlots[slot], cfg), cfg);
     }
     return pruned;
   }
@@ -77,7 +118,9 @@ globalThis.MS = globalThis.MS || {};
         combo_meta[slot] = {
           name: piece.name,
           levelIndex: piece.levelIndex,
-          rarityIndex: piece.rarityIndex
+          rarityIndex: piece.rarityIndex,
+
+          equivalents: piece.equivalents || []
         };
       });
       const s = comboStats(combination, cfg, inherent);
@@ -168,7 +211,8 @@ globalThis.MS = globalThis.MS || {};
   }
 
   MS.engine = {
-    buildPiece, removeDominated, prune, comboStats, cartesian,
+    buildPiece, scopeTotals, equivalenceKey, groupEquivalent,
+    removeDominated, prune, comboStats, cartesian,
     allCombinations, intersections, optimalIntervals, mergeIntervals,
     buildRuntimeSlots, solve
   };
