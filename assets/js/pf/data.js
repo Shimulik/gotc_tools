@@ -710,44 +710,12 @@ globalThis.PF = globalThis.PF || {};
       10    | Weapon | Short Bow                 | GH SK          | 30
 
       # ---- Level 15 ----
-      15    | Helmet | Iron Skullcap             | BI LS          | 180
-      15    | Helmet | Mushroom Cap              | WF WW          | 180
-      15    | Helmet | Steel Gorget              | BI MP          | 180
-      15    | Chest  | Bronze Chain Shirt        | CB HD          | 180
-      15    | Chest  | Charred Leathers          | LS WF          | 180
-      15    | Chest  | Lab Smock                 | WF SK          | 180
-      15    | Pants  | Copper Culet              | CB WF          | 180
-      15    | Pants  | Leather Kilt              | HD KW          | 180
-      15    | Pants  | Leather Schynbalds        | LS IW          | 180
-      15    | Boots  | Riding Boots              | LS KW          | 180
       15    | Boots  | Steel-Toed Stompers       | BI GH WW       | 120
       15    | Boots  | Well-Heeled Shoes         | WW SK DG       | 120
-      15    | Ring   | Amethyst Embrace          | DG SK          | 180
-      15    | Ring   | Silver Band               | IW MP          | 180
-      15    | Ring   | Tiger's Eye               | DG KW          | 180
-      15    | Weapon | Flatbow                   | GH MP          | 180
-      15    | Weapon | Pike                      | GH HD          | 180
-      15    | Weapon | Shortsword                | IW CB          | 180
+
 
       # ---- Level 20 ----
-      20    | Helmet | Half Helm                 | CB IW          | 600
-      20    | Helmet | Turban                    | SK LS          | 600
-      20    | Helmet | Wool Coif                 | HD WF          | 600
-      20    | Chest  | Copper Chain Shirt        | CB LS          | 600
-      20    | Chest  | Iron Chain Shirt          | BI LS          | 600
-      20    | Chest  | Merchants Doublet         | SK DG          | 600
-      20    | Pants  | Leather Chaps             | LS GH          | 600
-      20    | Pants  | Wooden Poleyns            | GH KW          | 600
-      20    | Pants  | Wool Skirt                | HD LS          | 600
-      20    | Boots  | Boots of War              | WW IW          | 600
-      20    | Boots  | Sand Stompers             | LS DG          | 600
-      20    | Boots  | Trail Riders Gaiters      | HD LS          | 600
-      20    | Ring   | Episcopal Ring            | MP SK          | 600
-      20    | Ring   | Mourning Ring             | DG IW          | 600
-      20    | Ring   | Steel Band                | BI LS          | 600
-      20    | Weapon | Flail                     | HD KW          | 600
-      20    | Weapon | Net                       | LS SK          | 600
-      20    | Weapon | Rapier                    | BI WF          | 600
+
 
       # ---- Level 25 ----
       25    | Helmet | Lead Circlet              | BI IW DG       | 1600
