@@ -707,23 +707,6 @@
     else toast("Path applied to your materials");
   }
 
-  const ICON_SUN =
-    '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true">'
-    + '<circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/>'
-    + '<path d="M10 1.8v2.2M10 16v2.2M1.8 10h2.2M16 10h2.2'
-    + 'M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" '
-    + 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-  const ICON_MOON =
-    '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true">'
-    + '<path d="M16.6 12.3A7.2 7.2 0 0 1 7.7 3.4a7.3 7.3 0 1 0 8.9 8.9Z" fill="none" '
-    + 'stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
-
-  function applyTheme() {
-    document.documentElement.setAttribute("data-theme", state.theme);
-
-    $("themeBtn").innerHTML = state.theme === "dark" ? ICON_SUN : ICON_MOON;
-  }
-
   function bindOptions() {
     const showMats = $("optShowMats");
     const autoApply = $("optAutoApply");
@@ -739,11 +722,6 @@
     scale.addEventListener("change", () => {
       persist({ scale: Number(scale.value) });
       renderMats();
-    });
-
-    $("themeBtn").addEventListener("click", () => {
-      persist({ theme: state.theme === "dark" ? "light" : "dark" });
-      applyTheme();
     });
 
     $("resetBtn").addEventListener("click", () => {
@@ -763,7 +741,6 @@
     $("optScale").value = String(state.scale);
     $("sortMode").value = state.sortMode;
     selectTab(state.tab, false);
-    applyTheme();
     renderMats();
     renderLevels();
     renderCustomLevel();

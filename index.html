@@ -4,21 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shim's Tools for GOTC</title>
-<meta name="description" content="Crafting paths and march-size gear, for Game of Thrones: Conquest.">
+<meta name="description" content="Crafting paths, march-size gear and research costs, for Game of Thrones: Conquest.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/ui/favicon-180.png">
-<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/styles.css?v=57b0c654">
 <script>
 
+
   try {
-    var saved = JSON.parse(localStorage.getItem("pathfinder.settings.v1"));
-    if (saved && (saved.theme === "light" || saved.theme === "dark")) {
-      document.documentElement.setAttribute("data-theme", saved.theme);
+    var t = localStorage.getItem("site.theme.v1");
+    if (t !== "light" && t !== "dark") {
+      var old = JSON.parse(localStorage.getItem("pathfinder.settings.v1"));
+      t = old && old.theme;
+    }
+    if (t === "light" || t === "dark") {
+      document.documentElement.setAttribute("data-theme", t);
     }
   } catch (e) {  }
 </script>
 </head>
 <body>
+
+
+<div class="chrome">
 
 <header class="topbar">
   <img class="brand-mark" src="assets/img/ui/logo.png" alt="" width="109" height="128">
@@ -37,21 +45,35 @@
     </button>
     <button type="button" class="btn ghost icon" id="themeBtn" title="Toggle theme" aria-label="Toggle theme"></button>
 
+
     <button type="button" class="btn ghost icon" id="settingsBtn" title="Options"
             aria-label="Options" aria-expanded="false" aria-controls="settingsDrawer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5h4.2M12.2 6.5H17M3 13.5h8.2M16.2 13.5H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9.7" cy="6.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="13.7" cy="13.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
   </div>
 </header>
+
+
 
 <nav class="tool-switch" role="tablist" aria-label="Which tool">
   <button type="button" class="tool-tab active" id="tool-path" role="tab"
           aria-selected="true" aria-controls="app-path">Path Finder</button>
   <button type="button" class="tool-tab" id="tool-march" role="tab"
           aria-selected="false" aria-controls="app-march" tabindex="-1">March Size</button>
+  <button type="button" class="tool-tab" id="tool-research" role="tab"
+          aria-selected="false" aria-controls="app-research" tabindex="-1">Research</button>
 </nav>
+
+
+
+<div class="loading-bar" id="loadingBar" role="status" aria-label="Loading" hidden></div>
+
+</div>
 
 <div class="tool-panel" id="app-path" role="tabpanel" aria-labelledby="tool-path">
 <main class="layout">
 
+  
+  
+  
   <aside class="sidebar">
 
     <section class="card">
@@ -83,6 +105,10 @@
 
   </aside>
 
+
+  
+  
+  
   <div class="content">
 
     <section class="card">
@@ -93,6 +119,7 @@
                 aria-selected="false" aria-controls="panelCustom" tabindex="-1">Higher Levels [15 - 50]</button>
       </div>
 
+      
       <div class="panel" id="panelStandard" role="tabpanel" aria-labelledby="tabStandard">
         <div class="solve-row">
           <label class="field grow">
@@ -103,6 +130,8 @@
           <button type="button" class="btn primary solve" id="solvePathBtn">Find path</button>
         </div>
 
+
+
         <div class="field levels-field">
           <span class="field-label">Desired Levels</span>
           <div class="level-grid" id="levelChips" role="group" aria-label="Desired Levels"></div>
@@ -111,6 +140,7 @@
         <p class="hint" id="maxHint"></p>
       </div>
 
+      
       <div class="panel" id="panelCustom" role="tabpanel" aria-labelledby="tabCustom" hidden>
         <div class="solve-row">
           <label class="field">
@@ -211,6 +241,9 @@
 </main>
 </div>
 
+  
+  
+  
   <div class="tool-panel" id="app-march" role="tabpanel" aria-labelledby="tool-march" hidden>
     <div class="ms-layout" id="msBuilder">
 
@@ -224,6 +257,7 @@
           <div class="field">
             <span class="field-label">Bonuses you already have</span>
             <div class="row gap wrap">
+
 
               <span class="row gap wrap" id="msBonuses"></span>
               <span class="inherent">Total <strong id="msInherent">0.00%</strong></span>
@@ -248,6 +282,8 @@
             <span class="muted small" id="msSummary"></span>
           </div>
 
+
+
           <div class="ms-size-bar" id="msSizeBar" hidden>
             <div class="ms-size-row">
               <label class="field ms-size-field">
@@ -260,10 +296,11 @@
               <span class="spacer"></span>
               <span class="ms-size-note" id="msSizeNote" hidden></span>
             </div>
-            <p class="hint ms-size-hint" id="msSizeHint">Your <strong>base</strong> march size:
-               before gear and before the bonuses above, which is the same thing the ranges
-               are measured in. Fill it in and every option shows the march you would end up
-               with, with the one covering your size marked.</p>
+            <p class="hint ms-size-hint" id="msSizeHint">Your march size with your gear
+               <strong>off</strong>, straight off the march screen. Leave the bonuses above in
+               it; ticking them here takes them back out, so they are not counted twice. Fill
+               it in and every option shows the march you would end up with, with the one
+               covering your size marked.</p>
           </div>
 
           <div id="msOutput"></div>
@@ -273,6 +310,7 @@
       <section class="card ms-saves">
         <div class="card-head">
           <h2>Saved builds</h2>
+
 
           <span class="open-build" id="msOpenBuild" hidden></span>
         </div>
@@ -337,6 +375,8 @@
       <div class="pick-grid" id="msPickerGrid"></div>
     </div>
 
+
+
     <div class="dialog-foot" id="msPickerFoot" hidden>
       <span class="pick-count" id="msPickerCount">Nothing picked yet</span>
       <span class="spacer"></span>
@@ -344,6 +384,123 @@
       <button type="button" class="btn primary" id="msPickerAdd" disabled>Add</button>
     </div>
   </dialog>
+
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="tool-panel" id="app-research" role="tabpanel" aria-labelledby="tool-research" hidden>
+
+    <div class="tool-bar">
+      <label class="field">
+        <span class="field-label">Search</span>
+        <input id="rsSearch" type="search" placeholder="node or stat" autocomplete="off">
+      </label>
+
+      <div class="field" role="group" aria-label="What shift-clicks on the map change">
+        <span class="field-label">Shift-click edits</span>
+        <div class="seg">
+          <button class="seg-btn" id="rsMode-have" type="button" aria-pressed="true">Have</button>
+          <button class="seg-btn" id="rsMode-want" type="button" aria-pressed="false">Want</button>
+        </div>
+      </div>
+
+      <label class="check">
+        <input id="rsOnlyPlanned" type="checkbox">
+        <span>Only planned</span>
+      </label>
+
+      <div class="tool-bar-actions">
+        <button id="rsPlansBtn" class="btn" type="button" aria-haspopup="dialog">Saved plans</button>
+        <button id="rsClearWant" class="btn ghost" type="button">Clear targets</button>
+        <button id="rsClearAll" class="btn ghost" type="button">Clear all</button>
+      </div>
+    </div>
+
+    <details class="rs-boosts">
+      <summary>Cost boosts</summary>
+      <div id="rsBoosts"></div>
+    </details>
+
+    <div class="rs-layout">
+
+      <nav id="rsTrees" class="rs-pane rs-pane-trees" aria-label="Research trees"></nav>
+
+
+
+      <section class="rs-pane rs-pane-grid">
+        <div id="rsGridHead" class="rs-grid-head"></div>
+        <section id="rsInspector" class="rs-inspector" aria-live="polite"></section>
+        <div id="rsGraph" class="rs-graph"></div>
+      </section>
+
+      <aside class="rs-pane rs-pane-summary" aria-label="Plan cost">
+        <h2 class="pane-title">Your plan</h2>
+        <div id="rsSummary"></div>
+      </aside>
+
+    </div>
+
+    <dialog id="rsPlans" class="dialog">
+      <div class="dialog-head">
+        <h2>Saved plans</h2>
+        <button type="button" class="btn ghost icon" id="rsPlansClose" aria-label="Close"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <p>Keep several plans side by side, each under its own name: your ranks, your
+           targets and your cost boosts.</p>
+        <span class="open-build" id="rsOpenPlan" hidden></span>
+        <div class="save-row">
+          <input type="text" id="rsSaveName" placeholder="Name this plan&hellip;" spellcheck="false"
+                 aria-label="Name this plan">
+          <button type="button" class="btn primary" id="rsUpdateBtn" hidden>Update</button>
+          <button type="button" class="btn" id="rsSaveBtn">Save</button>
+        </div>
+        <p class="hint save-hint" id="rsSaveHint" hidden></p>
+        <div class="saved-list" id="rsSaved"></div>
+      </div>
+    </dialog>
+
+    <dialog id="rsShare" class="dialog">
+      <div class="dialog-head">
+        <h2>Share this plan</h2>
+        <button type="button" class="btn ghost icon" id="rsShareClose" aria-label="Close"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <p>Your ranks, targets and cost boosts, as one code. Paste it anywhere to open
+           the same plan.</p>
+
+        <h3>Your code</h3>
+        <textarea id="rsShareOut" class="code-box" rows="4" readonly spellcheck="false"></textarea>
+        <div class="row gap">
+          <button type="button" class="btn primary tiny" id="rsShareCopy">Copy code</button>
+          <span class="spacer"></span>
+          <span class="muted small" id="rsShareSize"></span>
+        </div>
+
+        <h3>Open a code</h3>
+        <textarea id="rsShareIn" class="code-box" rows="4" spellcheck="false"
+                  placeholder="Paste a code beginning with RSP1&hellip;"></textarea>
+        <div class="row gap">
+          <button type="button" class="btn primary tiny" id="rsShareApply">Load it</button>
+          <button type="button" class="btn ghost tiny" id="rsShareClear">Clear</button>
+        </div>
+        <p class="hint" id="rsShareMsg"></p>
+
+        <p class="hint">Loading a code replaces the plan on screen, so copy your own first
+           if you want to keep it. Nodes are stored by the game&rsquo;s own key, so a code
+           keeps working when the game&rsquo;s tables change; a node that has since been
+           removed is reported rather than turning into something else.</p>
+      </div>
+    </dialog>
+  </div>
+
 
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 
@@ -355,6 +512,8 @@
   </div>
 
   <div class="drawer-body">
+
+
 
     <div class="tool-pane" data-for="path">
     <section class="card">
@@ -390,6 +549,8 @@
       </label>
     </section>
 
+
+
     <section class="card danger-card">
       <div class="card-head"><h2>Start over</h2></div>
       <p class="hint reset-note">Clears your materials, levels, picked sets and options
@@ -416,6 +577,7 @@
       </label>
     </section>
     </div>
+
 
   </div>
 </aside>
@@ -474,47 +636,119 @@
     <ol>
       <li>Hit <strong>+ Add</strong> on a slot and pick every piece you are considering for
           it. You can select several at once.</li>
-      <li>Set each piece's <strong>level</strong> and <strong>rarity</strong>. You can set a defaults under
-          <strong>Options</strong>.</li>
+      <li>Set each piece's <strong>level</strong> and <strong>rarity</strong>. You can set
+          defaults under <strong>Options</strong>.</li>
       <li>Choose your <strong>situation</strong>, and tick the bonuses you already have.</li>
       <li>Hit <strong>Find best gear</strong>.</li>
     </ol>
+    <p>A slot you leave empty is treated as empty, not as an error. It simply contributes
+       nothing, so you can compare three helmets without filling in the other five slots.</p>
 
-    <h3>Finding your base march size</h3>
+    <h3>Finding your march size</h3>
     <ol>
       <li>Choose the march preset you use for this situation.</li>
       <li>Unequip all six pieces: helmet, chest, pants, boots, ring and weapon.</li>
       <li>Go to the march screen and read the march size it shows.</li>
-      <li>That is your base march size.</li>
+      <li>That is the number to enter. Put your gear back on afterwards.</li>
     </ol>
-    
+    <p>That reading still has <strong>Keep</strong> and <strong>Waif</strong> in it, which is
+       fine: tick the ones you have and they are taken back out before the ranges are read, so
+       they are never counted twice.</p>
+
     <h3>Reading the result</h3>
     <p>You get a list of <strong>march size ranges</strong>, each with the gear that is best
-       across that whole range. <code>0 to 68,215</code> means exactly that: anywhere in there,
-       that combination gives you the biggest march.</p>
-    <p>The line under each range is what that gear adds up to, as
-       <code>+12.87% &middot; 50,872 flat</code>. Reading down the list the flat total falls and
-       the percentage climbs, which is the whole story: the bigger your march, the more a
-       percentage is worth and the less a flat bonus is.</p>
+       across that whole range. <code>0 to 96,913</code> means exactly that: anywhere in there,
+       that combination gives you the biggest march. The ranges are in the same units as the
+       box above, so you can compare your own march against them directly.</p>
+    <p>The line under each range is what the <em>gear</em> adds, as
+       <code>+12.87% &middot; 50,872 flat</code>. The percentage is gear only: the bonuses you
+       ticked are left out of it, because you have those whatever you wear. Reading down the
+       list the flat total falls and the percentage climbs, which is the whole story: the
+       bigger your march, the more a percentage is worth and the less a flat bonus is.</p>
     <p>A chip marked <strong>+2 same</strong> means two other pieces you put in that slot
        score exactly the same here, so wearing either one gives you the identical march.
        <strong>Equally good swaps</strong> under the gear names them, with the level and
-       rarity each was entered at. Several sets share a stat table, and a situation only
-       reads some of your stats &mdash; pieces that differ only in a stat this situation
-       ignores are indistinguishable once you pick it. Wear whichever you own.</p>
+       rarity each was entered at. It is a common thing to see: several sets share a stat
+       table, and a situation only reads some of your stats &mdash; the pieces that differ
+       only in a stat this situation ignores are indistinguishable once you pick it. Wear
+       whichever you own, or whichever is better for something this calculator is not
+       looking at.</p>
 
     <h3>Your march size</h3>
     <p>Optional. Fill it in and the range covering you is marked, and every range also shows
        the march you would end up with if you wore that gear.</p>
-    <p>It wants your <strong>base</strong> march size: before gear, and before the bonuses you
-       ticked above. That is the number the ranges are measured in, so putting in your final
-       march instead will point you at the wrong range.</p>
+    <p>Enter it exactly as the march screen gives it to you with your gear off, bonuses and
+       all. Do not try to take the bonuses out yourself: tick them above instead and the tool
+       does it, which is the only way the ranges and your number end up in the same units.</p>
+
+    <h3>Situations and bonuses</h3>
+    <p>The situation decides which stats count. A piece with a <em>vs SOP</em> bonus does
+       nothing for you in a <em>vs Player</em> fight, so it is left out of that answer rather
+       than quietly inflating it. <strong>Keep</strong> and <strong>Waif</strong> are march
+       bonuses you have before any gear; they shift where the crossovers land.</p>
 
     <h3>Saving and sharing</h3>
     <p>Name a build and <strong>Save</strong> it to keep it on this device. Open one again and
        the button becomes <strong>Update</strong>, so editing a saved build changes it instead
        of leaving you two with the same name.</p>
     <p><strong>Share</strong> turns the whole build into one code you can paste anywhere.</p>
+    </div>
+
+    <div class="tool-pane" data-for="research">
+    <h3>What it answers</h3>
+    <p>Give any node a <strong>Have</strong> and a <strong>Want</strong> and the plan tells you
+       what getting there costs: wood, stone, iron, food, every item column, research time and
+       power. Asking for a node whose prerequisites are not high enough pulls those in at
+       exactly the rank they are needed, and says who dragged them in.</p>
+    <p>The plan is global. Switching trees changes what is on screen, not what is in the plan,
+       so a plan spanning several trees totals as one thing.</p>
+
+    <h3>Reading the map</h3>
+    <p>Each tree is drawn the way the game lays it out: a circle per node at its real grid
+       position, and a line from every prerequisite to the node it unlocks. The number on a
+       line is the rank of the prerequisite that is needed.</p>
+    <p>Maester Tower, Dragon Pit and dragon levels are <em>reported, never asked for</em>. The
+       plan gives the highest level across the ranks it actually buys, so rank 1 of a node does
+       not demand the level its rank 15 does.</p>
+
+    <h3>Editing ranks</h3>
+    <p>A plain click opens a node in the inspector above the map. The inspector is a fixed size,
+       so the map never moves under your pointer. With Shift held the map works as a keypad:</p>
+    <ol>
+      <li><strong>Shift + click</strong> — one rank up</li>
+      <li><strong>Shift + Alt + click</strong> — one rank down</li>
+      <li><strong>Ctrl + Shift + click</strong> — straight to max</li>
+      <li><strong>Ctrl + Shift + Alt + click</strong> — back to zero</li>
+    </ol>
+    <p><code>+</code> and <code>&minus;</code> do the same on a focused circle. The
+       <strong>Shift-click edits</strong> switch decides whether those shortcuts move your
+       Have or your Want, and is remembered.</p>
+    <p><strong>Fulfil requirements</strong> in the inspector moves every prerequisite, all the
+       way up the chain, to the rank the node needs — without touching the node itself.</p>
+
+    <h3>Several nodes at once</h3>
+    <p><strong>Ctrl + click</strong> adds a circle to a pick, and dragging a box over empty map
+       picks everything inside it. The inspector becomes a bulk editor at the same size: set a
+       rank for Have or Want, max or clear the targets, or fulfil every requirement in one go.
+       Ranks are capped at each node's own max. A plain click drops the pick.</p>
+
+    <h3>Cost boosts</h3>
+    <p><strong>Cost boosts</strong> takes an efficiency and a reduction percentage for
+       Resources and for each item type. Efficiency <code>e</code> divides a cost by
+       <code>1 + e</code>; reduction <code>r</code> multiplies it by <code>1 - r</code>; a group
+       with both gets both. Costs are boosted per node and rounded per field before being
+       summed, so the plan, the by-tree split and the inspector always agree — hover any
+       summary number to see it before boosts.</p>
+    <p>Time is never boosted: these are the game's base times, with no research-speed input.
+       Brick, pine and level-cap tokens belong to no group and are never boosted.</p>
+
+    <h3>Where the numbers come from</h3>
+    <p>Every node in every tree is read from the game client's own tables — costs, times, power,
+       prerequisites, grid positions, gates and stats. Nothing is inferred and nothing is typed
+       in by hand. The dump is a development build, so a value may not match live exactly.</p>
+    <p>Your plan is saved on this device as you work. <strong>Saved plans</strong> keeps
+       several under their own names, and <strong>Share</strong> turns the open plan into one
+       code you can paste anywhere.</p>
     </div>
 
   </div>
@@ -554,6 +788,7 @@
   </div>
 </dialog>
 
+
 <footer class="footer">
   <span>Everything runs in your browser: nothing is uploaded, and your settings stay on this device.</span>
   <a class="footer-support" id="supportFooter" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
@@ -561,21 +796,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/pf/data.js"></script>
-<script src="assets/js/pf/optimizer.js"></script>
-<script src="assets/js/pf/solver.js"></script>
-<script src="assets/js/pf/format.js"></script>
-<script src="assets/js/pf/store.js"></script>
-<script src="assets/js/pf/share.js"></script>
-<script src="assets/js/pf/ui.js"></script>
 
-<script src="assets/js/march/data.js"></script>
-<script src="assets/js/march/engine.js"></script>
-<script src="assets/js/march/store.js"></script>
-<script src="assets/js/march/share.js"></script>
-<script src="assets/js/march/ui.js"></script>
 
-<script src="assets/js/shell.js"></script>
+<script src="assets/js/shell.js?v=3de8a740"></script>
 <script>MS.shell.init();</script>
 </body>
 </html>

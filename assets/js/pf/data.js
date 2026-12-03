@@ -713,9 +713,7 @@ globalThis.PF = globalThis.PF || {};
       15    | Boots  | Steel-Toed Stompers       | BI GH WW       | 120
       15    | Boots  | Well-Heeled Shoes         | WW SK DG       | 120
 
-
       # ---- Level 20 ----
-
 
       # ---- Level 25 ----
       25    | Helmet | Lead Circlet              | BI IW DG       | 1600

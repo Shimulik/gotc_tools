@@ -31,6 +31,7 @@ globalThis.PF = globalThis.PF || {};
       customLevel: D.DEFAULTS.customLevel,
       customRarity: D.DEFAULTS.customRarity,
       customSets:  D.DEFAULTS.customSets.slice(),
+
       theme:       D.DEFAULTS.theme,
       tab:         D.DEFAULTS.tab
     };
