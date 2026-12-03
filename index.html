@@ -7,7 +7,7 @@
 <meta name="description" content="Crafting paths, march-size gear and research costs, for Game of Thrones: Conquest.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/ui/favicon-180.png">
-<link rel="stylesheet" href="assets/css/styles.css?v=57b0c654">
+<link rel="stylesheet" href="assets/css/styles.css?v=3d56fc57">
 <script>
 
 
@@ -59,7 +59,7 @@
   <button type="button" class="tool-tab" id="tool-march" role="tab"
           aria-selected="false" aria-controls="app-march" tabindex="-1">March Size</button>
   <button type="button" class="tool-tab" id="tool-research" role="tab"
-          aria-selected="false" aria-controls="app-research" tabindex="-1">Research</button>
+          aria-selected="false" aria-controls="app-research" tabindex="-1">Research <span class="beta-tag">Beta</span></button>
 </nav>
 
 
@@ -397,6 +397,10 @@
   
   <div class="tool-panel" id="app-research" role="tabpanel" aria-labelledby="tool-research" hidden>
 
+    <p class="beta-note"><span class="beta-tag">Beta</span> The Research calculator is still being
+       tested. Costs come from a game development build and may not match live exactly, and things
+       may change. Your saved plans stay on this device.</p>
+
     <div class="tool-bar">
       <label class="field">
         <span class="field-label">Search</span>
@@ -695,6 +699,8 @@
     </div>
 
     <div class="tool-pane" data-for="research">
+    <p><strong>Beta.</strong> The Research calculator is still being tested, so expect rough
+       edges and the odd change. If a number looks wrong, check it against the game.</p>
     <h3>What it answers</h3>
     <p>Give any node a <strong>Have</strong> and a <strong>Want</strong> and the plan tells you
        what getting there costs: wood, stone, iron, food, every item column, research time and

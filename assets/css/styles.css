@@ -1517,6 +1517,34 @@ body.drawer-open .drawer { transform: translateX(0); }
 
 
 
+.beta-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  vertical-align: 1px;
+  color: var(--accent);
+  background: var(--accent-wash);
+  border: 1px solid var(--accent-edge);
+  border-radius: 999px;
+}
+.beta-note {
+  margin: 10px 16px 0;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.beta-note .beta-tag { margin: 0 6px 0 0; }
+
+
+
 .tool-tab:focus-visible { outline-offset: -3px; }
 
 
