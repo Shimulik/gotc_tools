@@ -7,7 +7,7 @@
 <meta name="description" content="Crafting paths, march-size gear and research costs, for Game of Thrones: Conquest.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/ui/favicon-180.png">
-<link rel="stylesheet" href="assets/css/styles.css?v=aea06246">
+<link rel="stylesheet" href="assets/css/styles.css?v=7aee7356">
 <script>
 
 
@@ -398,12 +398,20 @@
   <div class="tool-panel" id="app-research" role="tabpanel" aria-labelledby="tool-research" hidden>
 
     <div class="tool-bar">
-      <label class="field">
+      <div class="field" role="group" aria-label="Research tool view">
+        <span class="field-label">View</span>
+        <div class="seg">
+          <button class="seg-btn" id="rsView-calc" type="button" aria-pressed="true">Calculator</button>
+          <button class="seg-btn" id="rsView-opt" type="button" aria-pressed="false">Best for a stat</button>
+        </div>
+      </div>
+
+      <label class="field rs-calc-only">
         <span class="field-label">Search</span>
         <input id="rsSearch" type="search" placeholder="node or stat" autocomplete="off">
       </label>
 
-      <div class="field" role="group" aria-label="What shift-clicks on the map change">
+      <div class="field rs-calc-only" role="group" aria-label="What shift-clicks on the map change">
         <span class="field-label">Shift-click edits</span>
         <div class="seg">
           <button class="seg-btn" id="rsMode-have" type="button" aria-pressed="true">Have</button>
@@ -411,15 +419,15 @@
         </div>
       </div>
 
-      <label class="check">
+      <label class="check rs-calc-only">
         <input id="rsOnlyPlanned" type="checkbox">
         <span>Only planned</span>
       </label>
 
       <div class="tool-bar-actions">
         <button id="rsPlansBtn" class="btn" type="button" aria-haspopup="dialog">Saved plans</button>
-        <button id="rsClearWant" class="btn ghost" type="button">Clear targets</button>
-        <button id="rsClearAll" class="btn ghost" type="button">Clear all</button>
+        <button id="rsClearWant" class="btn ghost rs-calc-only" type="button">Clear targets</button>
+        <button id="rsClearAll" class="btn ghost rs-calc-only" type="button">Clear all</button>
       </div>
     </div>
 
@@ -430,13 +438,26 @@
 
     <div class="rs-layout">
 
-      <nav id="rsTrees" class="rs-pane rs-pane-trees" aria-label="Research trees"></nav>
+
+
+      <section id="rsInspector" class="rs-pane rs-pane-insp" aria-live="polite" aria-label="Selected node"></section>
 
 
 
       <section class="rs-pane rs-pane-grid">
-        <div id="rsGridHead" class="rs-grid-head"></div>
-        <section id="rsInspector" class="rs-inspector" aria-live="polite"></section>
+        <div id="rsGridHead" class="rs-grid-head">
+          <button id="rsTreeBtn" class="rs-tree-toggle" type="button" aria-expanded="false" aria-controls="rsTrees">
+            <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span id="rsTreeName" class="rs-tree-name"></span>
+            <span id="rsTreeMeta" class="rs-grid-meta"></span>
+          </button>
+          <nav id="rsTrees" class="rs-trees-menu" aria-label="Research trees" hidden></nav>
+          <div class="rs-branch-actions" role="group" aria-label="Whole branch">
+            <button id="rsFillMax" class="btn ghost" type="button">Max all</button>
+            <button id="rsFillZero" class="btn ghost" type="button">Zero all</button>
+            <button id="rsPickAll" class="btn ghost" type="button">Pick all</button>
+          </div>
+        </div>
         <div id="rsGraph" class="rs-graph"></div>
       </section>
 
@@ -445,6 +466,13 @@
         <div id="rsSummary"></div>
       </aside>
 
+    </div>
+
+
+
+    <div class="rs-opt" id="rsOpt">
+      <section class="rs-pane rs-opt-form" aria-label="What to improve" id="rsOptForm"></section>
+      <section class="rs-pane rs-opt-out" aria-label="Best plan" id="rsOptOut" aria-live="polite"></section>
     </div>
 
     <dialog id="rsPlans" class="dialog">
@@ -712,8 +740,9 @@
        not demand the level its rank 15 does.</p>
 
     <h3>Editing ranks</h3>
-    <p>A plain click opens a node in the inspector above the map. The inspector is a fixed size,
-       so the map never moves under your pointer. With Shift held the map works as a keypad:</p>
+    <p>A plain click opens a node in the inspector beside the map (below it on a narrow
+       screen), so it never covers a circle. The <strong>menu button</strong> above the map
+       switches trees. With Shift held the map works as a keypad:</p>
     <ol>
       <li><strong>Shift + click</strong> — one rank up</li>
       <li><strong>Shift + Alt + click</strong> — one rank down</li>
@@ -728,9 +757,22 @@
 
     <h3>Several nodes at once</h3>
     <p><strong>Ctrl + click</strong> adds a circle to a pick, and dragging a box over empty map
-       picks everything inside it. The inspector becomes a bulk editor at the same size: set a
-       rank for Have or Want, max or clear the targets, or fulfil every requirement in one go.
-       Ranks are capped at each node's own max. A plain click drops the pick.</p>
+       picks everything inside it. The inspector becomes a bulk editor: set a rank for Have or
+       Want, max or clear the targets, or fulfil every requirement in one go. Ranks are capped
+       at each node's own max. A plain click drops the pick.</p>
+
+    <h3>Best for a stat</h3>
+    <p>Switch <strong>View</strong> to <em>Best for a stat</em>, tick the stats you want to raise
+       and say how many Glass Candle Shards you have. It searches every node that raises those
+       stats and finds the ranks that give the most for that budget, spending as few candles as
+       it can to get there. Prerequisites are costed in, and your Have ranks and cost boosts
+       are used. <strong>Use as my targets</strong> puts the result into the calculator.</p>
+    <p>A bonus counts for every stat it is a wider case of. <em>Troop Defense</em> also counts
+       for <em>Troop Defense with Dragon</em>, but <em>with Dragon</em> never counts for plain
+       Troop Defense, and neither counts for <em>Dragon Defense</em>, which is the dragon's own
+       stat. The same holds for a unit (Troop covers Infantry) and a context (vs Player covers vs
+       Player Cavalry). Candles are only spent in Military III and Dragon Combat; tick
+       <em>Include research that needs no candles</em> to count the rest too.</p>
 
     <h3>Cost boosts</h3>
     <p><strong>Cost boosts</strong> takes an efficiency and a reduction percentage for
@@ -798,7 +840,7 @@
 
 
 
-<script src="assets/js/shell.js?v=3de8a740"></script>
+<script src="assets/js/shell.js?v=4099fa20"></script>
 <script>MS.shell.init();</script>
 </body>
 </html>

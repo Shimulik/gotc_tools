@@ -1,3 +1,5 @@
+
+
 globalThis.RS = globalThis.RS || {};
 
 (function (RS) {
@@ -9,6 +11,7 @@ globalThis.RS = globalThis.RS || {};
   const STORE_KEY = "gotc.research.v2";
   const SVG_NS = "http://www.w3.org/2000/svg";
 
+  
   const RADIUS = 30;
   const COL_GAP = 168;
   const ROW_GAP = 112;
@@ -17,26 +20,36 @@ globalThis.RS = globalThis.RS || {};
   const PAD_BOTTOM = 70;
 
   const state = {
-    current: {},
-    want: {},
+    current: {},        
+    want: {},           
     tree: (E.BY_TREE[0] || {}).id || "",
     selected: "",
-    multi: {},
+    multi: {},          
     query: "",
-    boosts: E.emptyBoosts(),
+    boosts: E.emptyBoosts(),   
     onlyPlanned: false,
 
-    editMode: "have"
+
+    editMode: "have",
+    
+    view: "calc",
+    keysOpen: true
   };
+
+
 
   let graph = { nodes: {}, edges: [] };
   let inspector = null;
+
+
+
 
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         current: state.current, want: state.want, tree: state.tree,
-        editMode: state.editMode, boosts: state.boosts
+        editMode: state.editMode, boosts: state.boosts,
+        view: state.view, keysOpen: state.keysOpen
       }));
     } catch (e) {  }
   }
@@ -48,6 +61,7 @@ globalThis.RS = globalThis.RS || {};
       const saved = JSON.parse(raw);
       if (!saved || typeof saved !== "object") return;
 
+
       ["current", "want"].forEach((bag) => {
         Object.keys(saved[bag] || {}).forEach((key) => {
           const node = E.resolve(key);
@@ -56,6 +70,8 @@ globalThis.RS = globalThis.RS || {};
       });
       if (E.TREE_BY_ID[saved.tree]) state.tree = saved.tree;
       if (saved.editMode === "want") state.editMode = "want";
+      if (saved.view === "opt") state.view = "opt";
+      if (saved.keysOpen === false) state.keysOpen = false;
       E.BOOST_GROUPS.forEach((g) => {
         const b = (saved.boosts || {})[g.id];
         if (!b) return;
@@ -64,6 +80,9 @@ globalThis.RS = globalThis.RS || {};
       });
     } catch (e) {  }
   }
+
+
+
 
   function num(v) {
     const n = Math.round(Number(v) || 0);
@@ -91,6 +110,7 @@ globalThis.RS = globalThis.RS || {};
     return parts.join(" ");
   }
 
+  
   function statText(node, value) {
     const v = value * node.statScale;
     if (!node.statUnit) return exact(v);
@@ -113,6 +133,7 @@ globalThis.RS = globalThis.RS || {};
 
   function $(id) { return document.getElementById(id); }
 
+  
   function wrapName(name, width) {
     const words = String(name).split(" ");
     const lines = [""];
@@ -133,11 +154,17 @@ globalThis.RS = globalThis.RS || {};
   function haveOf(node) { return state.current[node.key] || 0; }
   function wantOf(node) { return state.want[node.key] || 0; }
 
+
+
+
   function computePlan() {
     return E.plan({
       current: state.current, want: state.want, boosts: state.boosts
     });
   }
+
+
+
 
   function renderTrees(result) {
     const host = $("rsTrees");
@@ -161,16 +188,29 @@ globalThis.RS = globalThis.RS || {};
         b.setAttribute("aria-pressed", String(tree.id === state.tree));
         b.appendChild(el("span", "tree-name", tree.short));
 
-        const count = touched[tree.id] || 0;
-        const tag = el("span", "rs-tree-count", count || tree.nodes.length);
-        tag.classList.toggle("is-planned", count > 0);
+
+
+        const planned = touched[tree.id] || 0;
+        const open = tree.nodes.filter((n) => haveOf(n) < n.maxRank).length;
+        const tag = el("span", "rs-tree-count", open);
+        tag.title = open + " of " + tree.nodes.length + " nodes not maxed" +
+          (planned ? " · " + planned + " in your plan" : "");
+        tag.classList.toggle("is-planned", planned > 0);
         b.appendChild(tag);
 
-        b.addEventListener("click", () => openTree(tree.id));
+        b.addEventListener("click", () => { setTreeMenu(false); openTree(tree.id); });
         list.appendChild(b);
       });
       host.appendChild(list);
     });
+  }
+
+  
+  function setTreeMenu(open) {
+    const menu = $("rsTrees"), btn = $("rsTreeBtn");
+    if (!menu || !btn) return;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
   }
 
   function openTree(id, selectKey) {
@@ -184,6 +224,11 @@ globalThis.RS = globalThis.RS || {};
       graph.nodes[selectKey].g.scrollIntoView({ block: "center", inline: "center" });
     }
   }
+
+
+
+
+
 
   function edgePath(a, b, blocked) {
     const x1 = a.x, y1 = a.y + RADIUS;
@@ -229,6 +274,8 @@ globalThis.RS = globalThis.RS || {};
     const nodeLayer = svg("g", { class: "graph-nodes" });
     root.appendChild(edgeLayer);
     root.appendChild(nodeLayer);
+
+
 
     const external = {};
     tree.nodes.forEach((n) => {
@@ -298,6 +345,8 @@ globalThis.RS = globalThis.RS || {};
       });
       g.appendChild(label);
 
+
+
       g.addEventListener("click", (e) => {
         if (e.shiftKey) {
           e.preventDefault();
@@ -328,6 +377,7 @@ globalThis.RS = globalThis.RS || {};
     host.appendChild(root);
   }
 
+  
   function refreshGraph(result) {
     const inPlan = {};
     result.rows.forEach((r) => { inPlan[r.node.key] = r; });
@@ -340,6 +390,8 @@ globalThis.RS = globalThis.RS || {};
       const have = haveOf(n);
       const row = inPlan[key];
       const pct = (v) => Math.max(0, Math.min(100, (v / n.maxRank) * 100));
+
+
 
       item.haveArc.setAttribute("stroke-dasharray", pct(have) + " " + (100 - pct(have)));
       if (row) {
@@ -375,12 +427,22 @@ globalThis.RS = globalThis.RS || {};
     });
   }
 
+
+
+
   function selectNode(key) {
     state.selected = key;
     state.multi = {};
     renderInspector();
     refreshGraph(computePlan());
+    
+    if (window.matchMedia("(max-width: 1100px)").matches) {
+      $("rsInspector").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
   }
+
+
+
 
   function hasMulti() { return Object.keys(state.multi).length > 0; }
 
@@ -397,13 +459,14 @@ globalThis.RS = globalThis.RS || {};
 
   function toggleMulti(key) {
     const keys = Object.keys(state.multi);
-
+    
     if (!keys.length && state.selected && state.selected !== key) keys.push(state.selected);
     const at = keys.indexOf(key);
     if (at === -1) keys.push(key); else keys.splice(at, 1);
     setMulti(keys);
   }
 
+  
   function statLine(node, have, want) {
     if (!node.statLabel) return "";
     if (!node.statValues) return node.statLabel;
@@ -418,14 +481,19 @@ globalThis.RS = globalThis.RS || {};
     if (v === 0) delete state[bag][node.key];
     else state[bag][node.key] = v;
 
+
+
     if (bag === "current" && wantOf(node) < v) delete state.want[node.key];
     save();
   }
 
+  
   function modeBag() { return state.editMode === "want" ? "want" : "current"; }
 
-  function adjust(node, op) {
 
+
+  function adjust(node, op) {
+    
     const targets = state.multi[node.key] ? multiNodes() : [node];
     targets.forEach((t) => {
       const have = haveOf(t);
@@ -443,6 +511,8 @@ globalThis.RS = globalThis.RS || {};
     refreshAll({ inspector: true });
   }
 
+
+
   function fulfilRequirements(nodes) {
     nodes = Array.isArray(nodes) ? nodes : [nodes];
     const bag = modeBag();
@@ -451,7 +521,7 @@ globalThis.RS = globalThis.RS || {};
     const closed = E.closure({}, ask);
     let moved = 0;
     Object.keys(closed.need).forEach((key) => {
-      if (ask[key]) return;
+      if (ask[key]) return;       
       const other = E.BY_KEY[key];
       const target = closed.need[key];
       const level = bag === "current" ? haveOf(other) : Math.max(wantOf(other), haveOf(other));
@@ -472,22 +542,23 @@ globalThis.RS = globalThis.RS || {};
     }
   }
 
+  
   function setMany(bag, value) {
     multiNodes().forEach((n) => {
       let v = E.clampRank(n, value);
-      if (bag === "want" && v <= haveOf(n)) v = 0;
+      if (bag === "want" && v <= haveOf(n)) v = 0;   
       setRank(n, bag, v);
     });
     refreshAll({ inspector: true });
   }
 
+  
   function renderBulk(host) {
     const nodes = multiNodes();
     host.classList.remove("is-empty");
 
     const head = el("div", "rs-insp-head");
     head.appendChild(el("h2", null, nodes.length + (nodes.length === 1 ? " node picked" : " nodes picked")));
-    head.appendChild(el("span", "rs-insp-max", "set them all at once"));
     const close = el("button", "rs-insp-close", "×");
     close.type = "button";
     close.title = "Drop the pick";
@@ -499,13 +570,15 @@ globalThis.RS = globalThis.RS || {};
     });
     head.appendChild(close);
     host.appendChild(head);
+    host.appendChild(el("div", "rs-insp-sub", "Set them all at once"));
 
     const stat = el("div", "rs-insp-stat");
     host.appendChild(stat);
 
-    const controls = el("div", "rs-insp-controls");
+    const fields = el("div", "rs-insp-bulk");
     const inputs = {};
     [["current", "Have"], ["want", "Want"]].forEach((pair) => {
+      const row = el("div", "rs-bulk-row");
       const wrap = el("label", "rs-rank");
       wrap.appendChild(el("span", "rs-rank-label", pair[1]));
       const input = el("input", "rs-rank-input");
@@ -520,29 +593,34 @@ globalThis.RS = globalThis.RS || {};
       input.addEventListener("keydown", (e) => { if (e.key === "Enter") apply(); });
       inputs[pair[0]] = input;
       wrap.appendChild(input);
-      controls.appendChild(wrap);
-      const set = el("button", "rs-rank-max", "Set");
+      row.appendChild(wrap);
+      const set = el("button", "rs-rank-max", "Set " + pair[1]);
       set.type = "button";
       set.title = "Set " + pair[1] + " on every picked node (capped at each node's max)";
       set.addEventListener("click", apply);
-      controls.appendChild(set);
+      row.appendChild(set);
+      fields.appendChild(row);
     });
+    host.appendChild(fields);
+
+    const actions = el("div", "rs-insp-actions");
     const more = (label, title, handler) => {
       const b = el("button", "rs-rank-max", label);
       b.type = "button";
       b.title = title;
       b.addEventListener("click", handler);
-      controls.appendChild(b);
+      actions.appendChild(b);
       return b;
     };
-    more("Max", "Target each picked node's highest rank", () => setMany("want", Infinity));
-    more("Clear", "Clear every picked node's target", () => setMany("want", 0));
+    more("Max targets", "Target each picked node's highest rank", () => setMany("want", Infinity));
+    more("Clear targets", "Clear every picked node's target", () => setMany("want", 0));
     more("Fulfil requirements", "Move all their prerequisites to the ranks they need " +
       "(Have or Want, per the edit mode)", () => fulfilRequirements(multiNodes())).classList.add("is-wide");
-    host.appendChild(controls);
+    host.appendChild(actions);
 
+    const needs = el("div", "rs-insp-needs");
+    needs.appendChild(el("span", "rs-insp-label", "Picked"));
     const list = el("div", "rs-insp-reqs");
-    list.appendChild(el("span", "rs-insp-reqs-label", "Picked"));
     nodes.forEach((n) => {
       const b = el("button", "rs-insp-req", n.name);
       b.type = "button";
@@ -550,7 +628,8 @@ globalThis.RS = globalThis.RS || {};
       b.addEventListener("click", () => toggleMulti(n.key));
       list.appendChild(b);
     });
-    host.appendChild(list);
+    needs.appendChild(list);
+    host.appendChild(needs);
 
     const cost = el("div", "rs-insp-cost");
     host.appendChild(cost);
@@ -558,6 +637,7 @@ globalThis.RS = globalThis.RS || {};
     updateInspector();
   }
 
+  
   function bindMarquee(root) {
     root.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || e.target.closest(".rs-gnode")) return;
@@ -581,7 +661,7 @@ globalThis.RS = globalThis.RS || {};
         document.removeEventListener("pointermove", move);
         document.removeEventListener("pointerup", up);
         if (box.parentNode) box.parentNode.removeChild(box);
-        if (!dragged) {
+        if (!dragged) {                       
           if (!additive && hasMulti()) setMulti([]);
           return;
         }
@@ -602,25 +682,27 @@ globalThis.RS = globalThis.RS || {};
     });
   }
 
+
+
   function renderInspector() {
     const host = $("rsInspector");
     host.textContent = "";
     inspector = null;
 
-    if (hasMulti()) { renderBulk(host); return; }
+    if (hasMulti()) { renderBulk(host); appendKeys(host); return; }
 
     const node = state.selected ? E.BY_KEY[state.selected] : null;
     if (!node) {
       host.classList.add("is-empty");
       host.appendChild(el("p", "rs-insp-hint",
         "Select a node to edit it. Numbers on lines are the prerequisite rank needed."));
+      appendKeys(host);
       return;
     }
     host.classList.remove("is-empty");
 
     const head = el("div", "rs-insp-head");
     head.appendChild(el("h2", null, node.name));
-    head.appendChild(el("span", "rs-insp-max", "max rank " + node.maxRank));
     const close = el("button", "rs-insp-close", "\u00d7");
     close.type = "button";
     close.title = "Close";
@@ -633,10 +715,14 @@ globalThis.RS = globalThis.RS || {};
     head.appendChild(close);
     host.appendChild(head);
 
+    const tree = E.TREE_BY_ID[node.tree];
+    host.appendChild(el("div", "rs-insp-sub",
+      "Max rank " + node.maxRank + (tree ? " \u00b7 " + tree.label : "")));
+
     const stat = el("div", "rs-insp-stat");
     host.appendChild(stat);
 
-    const controls = el("div", "rs-insp-controls");
+    const fields = el("div", "rs-insp-fields");
     const inputs = {};
     [["current", "Have"], ["want", "Want"]].forEach((pair) => {
       const wrap = el("label", "rs-rank");
@@ -654,24 +740,26 @@ globalThis.RS = globalThis.RS || {};
       });
       inputs[pair[0]] = input;
       wrap.appendChild(input);
-      controls.appendChild(wrap);
+      fields.appendChild(wrap);
     });
+    host.appendChild(fields);
 
+    const actions = el("div", "rs-insp-actions");
     const button = (label, title, handler) => {
       const b = el("button", "rs-rank-max", label);
       b.type = "button";
       b.title = title;
       b.addEventListener("click", handler);
-      controls.appendChild(b);
+      actions.appendChild(b);
       return b;
     };
 
-    button("Max", "Target this node's highest rank", () => {
+    button("Max target", "Target this node's highest rank", () => {
       state.want[node.key] = node.maxRank;
       save();
       refreshAll({ inspector: true });
     });
-    button("Clear", "Clear this node's target", () => {
+    button("Clear target", "Clear this node's target", () => {
       delete state.want[node.key];
       save();
       refreshAll({ inspector: true });
@@ -684,14 +772,15 @@ globalThis.RS = globalThis.RS || {};
       () => fulfilRequirements(node));
     fulfil.classList.add("is-wide");
     fulfil.disabled = reqs.length === 0;
-    host.appendChild(controls);
+    host.appendChild(actions);
 
-    const needs = el("div", "rs-insp-reqs");
+    const needs = el("div", "rs-insp-needs");
     if (reqs.length) {
-      needs.appendChild(el("span", "rs-insp-reqs-label", "Needs"));
+      needs.appendChild(el("span", "rs-insp-label", "Needs"));
+      const list = el("div", "rs-insp-reqs");
       reqs.forEach((r) => {
         const other = E.BY_KEY[r.node];
-        const b = el("button", "rs-insp-req", other.name + " " + r.rank);
+        const b = el("button", "rs-insp-req", other.name + " \u00b7 rank " + r.rank);
         b.type = "button";
         b.title = other.tree === node.tree ? "Select it" : "Open it in " + E.TREE_BY_ID[other.tree].label;
         if (other.tree !== node.tree) b.classList.add("is-elsewhere");
@@ -699,21 +788,40 @@ globalThis.RS = globalThis.RS || {};
           if (other.tree === state.tree) selectNode(other.key);
           else openTree(other.tree, other.key);
         });
-        needs.appendChild(b);
+        list.appendChild(b);
       });
+      needs.appendChild(list);
     } else {
       needs.classList.add("is-none");
-      needs.appendChild(el("span", null, "Needs nothing - this node opens from the start."));
+      needs.appendChild(el("span", null, "Needs nothing \u2014 this node opens from the start."));
     }
     host.appendChild(needs);
 
     const cost = el("div", "rs-insp-cost");
     host.appendChild(cost);
+    appendKeys(host);
 
     inspector = { node: node, stat: stat, cost: cost, inputs: inputs };
     updateInspector();
   }
 
+
+
+  function appendKeys(host) {
+    const keys = el("details", "rs-keys");
+    keys.open = state.keysOpen;
+    keys.appendChild(el("summary", null, "Shortcuts"));
+    keys.appendChild(el("div", "rs-keys-list"));
+    keys.addEventListener("toggle", () => {
+      if (state.keysOpen === keys.open) return;
+      state.keysOpen = keys.open;
+      save();
+    });
+    host.appendChild(keys);
+    updateModeHint();
+  }
+
+  
   function updateInspector() {
     if (!inspector) return;
 
@@ -752,6 +860,8 @@ globalThis.RS = globalThis.RS || {};
 
     inspector.stat.textContent = statLine(node, have, want);
 
+
+
     [["current", have], ["want", want]].forEach((pair) => {
       const input = inspector.inputs[pair[0]];
       if (input !== document.activeElement) input.value = String(pair[1]);
@@ -770,6 +880,9 @@ globalThis.RS = globalThis.RS || {};
     inspector.cost.title = text;
   }
 
+
+
+
   const RESOURCE_ROWS = D.RESOURCES.map((id) => ({
     id: id, label: D.RESOURCE_LABELS[id] || id
   }));
@@ -783,11 +896,15 @@ globalThis.RS = globalThis.RS || {};
     return row;
   }
 
+  
   function baseNote(base, boosted) {
     return Math.round(base) === Math.round(boosted) ? "" : "  (" + exact(base) + " before boosts)";
   }
 
-  const boostOut = {};
+
+
+
+  const boostOut = {};   
 
   function showFactor(id) {
     const f = E.boostFactor(state.boosts, id);
@@ -826,6 +943,7 @@ globalThis.RS = globalThis.RS || {};
           save();
           showFactor(g.id);
           refreshAll({ inspector: true });
+          if (state.view === "opt" && RS.optui) RS.optui.show();
         });
         field.appendChild(input);
         inputs.appendChild(field);
@@ -875,6 +993,8 @@ globalThis.RS = globalThis.RS || {};
     effort.appendChild(statRow("Time", dur(result.time)));
     host.appendChild(effort);
 
+
+
     const gateKeys = Object.keys(result.gates);
     if (gateKeys.length) {
       const gates = el("section", "rs-sum-block is-warn");
@@ -900,6 +1020,8 @@ globalThis.RS = globalThis.RS || {};
       });
       host.appendChild(split);
     }
+
+
 
     if (result.added.length) {
       const treeIndex = {};
@@ -934,6 +1056,8 @@ globalThis.RS = globalThis.RS || {};
       host.appendChild(box);
     }
 
+
+
     if (result.stats.length) {
       const groups = {};
       result.stats.forEach((s) => {
@@ -964,28 +1088,23 @@ globalThis.RS = globalThis.RS || {};
     }
   }
 
+
+
+
+  
   function renderAll() {
     const tree = E.TREE_BY_ID[state.tree];
     if (!tree) return;
 
-    const head = $("rsGridHead");
-    head.textContent = "";
-    const title = el("div", "rs-grid-title");
-    title.appendChild(el("h2", null, tree.label));
-    title.appendChild(el("span", "rs-grid-meta", tree.nodes.length + " nodes"));
-    head.appendChild(title);
-
-    const keys = el("details", "rs-keys");
-    keys.appendChild(el("summary", null, "Shortcuts"));
-    keys.appendChild(el("div", "rs-keys-list"));
-    head.appendChild(keys);
-    updateModeHint();
+    $("rsTreeName").textContent = tree.label;
+    $("rsTreeMeta").textContent = tree.nodes.length + " nodes";
 
     buildGraph(tree);
     renderInspector();
     refreshAll({});
   }
 
+  
   function refreshAll(opts) {
     const result = computePlan();
     refreshGraph(result);
@@ -994,6 +1113,7 @@ globalThis.RS = globalThis.RS || {};
     if (opts && opts.inspector) updateInspector();
   }
 
+  
   function updateModeHint() {
     const what = state.editMode === "want" ? "Want" : "Have";
     const list = document.querySelector(".rs-keys-list");
@@ -1020,9 +1140,73 @@ globalThis.RS = globalThis.RS || {};
       if (b) b.setAttribute("aria-pressed", String(state.editMode === pair[0]));
     });
     document.body.classList.toggle("rs-mode-want", state.editMode === "want");
+
+    const which = state.editMode === "want" ? "Want" : "Have";
+    const max = $("rsFillMax"), zero = $("rsFillZero");
+    if (max) max.title = "Set " + which + " to the top rank on every node of this branch";
+    if (zero) zero.title = "Clear " + which + " on every node of this branch";
+  }
+
+
+
+  function fillBranch(op) {
+    const tree = E.TREE_BY_ID[state.tree];
+    if (!tree) return;
+    const bag = modeBag();
+    if (op === "zero") {
+      const set = tree.nodes.filter((n) => (state[bag][n.key] || 0) > 0).length;
+      if (set > 5 && !window.confirm("Clear " + (bag === "current" ? "Have" : "Want") +
+        " on " + set + " nodes of " + tree.label + "?")) return;
+    }
+    tree.nodes.forEach((n) => {
+      let v = op === "max" ? n.maxRank : 0;
+      if (bag === "want" && v <= haveOf(n)) v = 0;
+      setRank(n, bag, v);
+    });
+    refreshAll({ inspector: true });
+  }
+
+  
+  function setView(view) {
+    state.view = view === "opt" ? "opt" : "calc";
+    const panel = $("app-research");
+    if (panel) panel.dataset.view = state.view;
+    [["calc", "rsView-calc"], ["opt", "rsView-opt"]].forEach((pair) => {
+      const b = $(pair[1]);
+      if (b) b.setAttribute("aria-pressed", String(state.view === pair[0]));
+    });
+    setTreeMenu(false);
+    save();
+    if (state.view === "opt" && RS.optui) RS.optui.show();
   }
 
   function bindControls() {
+    setView(state.view);
+    ["calc", "opt"].forEach((v) => {
+      $("rsView-" + v).addEventListener("click", () => setView(v));
+    });
+
+    $("rsFillMax").addEventListener("click", () => fillBranch("max"));
+    $("rsFillZero").addEventListener("click", () => fillBranch("zero"));
+    $("rsPickAll").addEventListener("click", () => {
+      const tree = E.TREE_BY_ID[state.tree];
+      if (tree) setMulti(tree.nodes.map((n) => n.key));
+    });
+
+    $("rsTreeBtn").addEventListener("click", () => setTreeMenu($("rsTrees").hidden));
+    document.addEventListener("click", (e) => {
+      const menu = $("rsTrees");
+      if (!menu || menu.hidden) return;
+      if (menu.contains(e.target) || $("rsTreeBtn").contains(e.target)) return;
+      setTreeMenu(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      const menu = $("rsTrees");
+      if (e.key !== "Escape" || !menu || menu.hidden) return;
+      setTreeMenu(false);
+      $("rsTreeBtn").focus();
+    });
+
     ["have", "want"].forEach((mode) => {
       $("rsMode-" + mode).addEventListener("click", () => {
         state.editMode = mode;
@@ -1059,6 +1243,8 @@ globalThis.RS = globalThis.RS || {};
     });
   }
 
+
+
   function applyPlan(r) {
     state.current = Object.assign({}, r.current);
     state.want = Object.assign({}, r.want);
@@ -1073,6 +1259,23 @@ globalThis.RS = globalThis.RS || {};
     renderAll();
   }
 
+
+
+  function setTargets(want, merge) {
+    if (!merge) state.want = {};
+    Object.keys(want).forEach((key) => {
+      const node = E.BY_KEY[key];
+      if (!node) return;
+      const next = E.clampRank(node, want[key]);
+      if (next <= haveOf(node)) return;
+      if (!merge || next > wantOf(node)) state.want[key] = next;
+    });
+    state.multi = {};
+    save();
+    renderInspector();
+    refreshAll({ inspector: true });
+  }
+
   function init() {
     load();
     buildBoosts();
@@ -1080,5 +1283,8 @@ globalThis.RS = globalThis.RS || {};
     renderAll();
   }
 
-  RS.ui = { init: init, apply: applyPlan, state: state, refresh: refreshAll, open: openTree, select: selectNode };
+  RS.ui = {
+    init: init, apply: applyPlan, state: state, refresh: refreshAll, open: openTree,
+    select: selectNode, view: setView, setTargets: setTargets, num: num, exact: exact, dur: dur
+  };
 })(globalThis.RS);

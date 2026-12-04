@@ -24,8 +24,8 @@ globalThis.MS = globalThis.MS || {};
     march:    ["march/data.js?v=2f0b9c00", "march/engine.js?v=5e8f15f5", "march/store.js?v=e1e135ea",
                "march/share.js?v=7b9aa0d9", "march/ui.js?v=5d230de0"],
     research: ["research/data.js?v=0d6b4dad", "research/trees.js?v=cad6a74e", "research/engine.js?v=9349e1ff",
-               "research/store.js?v=b94b3082", "research/share.js?v=285a0ea0", "research/ui.js?v=70d7e815",
-               "research/plans.js?v=ad1e14ea"]
+               "research/optimize.js?v=4c639b3c", "research/store.js?v=b94b3082", "research/share.js?v=285a0ea0",
+               "research/ui.js?v=3f084e83", "research/optui.js?v=327689e9", "research/plans.js?v=ad1e14ea"]
   };
 
 
@@ -36,7 +36,7 @@ globalThis.MS = globalThis.MS || {};
 
   const INIT = {
     march:    () => MS.ui.init(),
-    research: () => { RS.ui.init(); RS.plans.init(); }
+    research: () => { RS.ui.init(); RS.optui.init(); RS.plans.init(); }
   };
 
   
